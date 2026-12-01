@@ -33,6 +33,9 @@ export type PunchAction =
 
 export type AttendanceState = "checked_in" | "on_break" | "checked_out";
 
+/** De dónde salió la hora de entrada: ARGO o el videoportero Hikvision. */
+export type CheckInSource = "argo" | "door";
+
 /** Motivos de salida temporal que ofrece Odoo ("lunch" es el botón de comida). */
 export type OutReason = { value: string; label: string };
 
@@ -43,6 +46,8 @@ export type Status = {
   /** Opcionales: un estado guardado en caché por una versión anterior no los trae. */
   allowed_actions?: PunchAction[];
   check_in: string | null;
+  /** Opcional: Odoo sin wispi_attendance_hikvision o caché viejo no lo trae. */
+  check_in_source?: CheckInSource | null;
   last_check_out: string | null;
   /** Salida temporal en curso (solo en `on_break`). */
   break_since?: string | null;
@@ -53,6 +58,7 @@ export type Status = {
   pending_review?: number;
   today: {
     first_check_in: string | null;
+    first_check_in_source?: CheckInSource | null;
     last_check_out: string | null;
     records: number;
   };
@@ -92,6 +98,7 @@ export type HistoryRecord = {
   in_selfie: boolean;
   out_selfie: boolean;
   mode: string;
+  in_source?: CheckInSource | null;
   in_offline: boolean;
   out_offline: boolean;
   out_mode?: string | null;

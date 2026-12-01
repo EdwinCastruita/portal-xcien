@@ -380,7 +380,7 @@ export function CheckPanel({ compact = false }: { compact?: boolean }) {
                   />
                 </span>
                 {checkedIn
-                  ? `En turno desde ${formatTime(status.check_in, tz)}`
+                  ? `En turno desde ${formatTime(status.check_in, tz)}${status.check_in_source === "door" ? " · Videoportero" : ""}`
                   : onBreak
                     ? `${onLunch ? "En comida" : `Fuera: ${status.break_reason_label ?? reasonLabel(status.break_reason, status.out_reasons)}`} desde ${formatTime(status.break_since ?? status.last_check_out, tz)}`
                     : "Fuera de turno"}
@@ -594,7 +594,14 @@ export function CheckPanel({ compact = false }: { compact?: boolean }) {
             <dl
               className={`mt-6 grid grid-cols-3 divide-x divide-base-content/10 overflow-hidden rounded-2xl border border-base-content/10 bg-base-100/80 backdrop-blur ${compact ? "" : "xl:mt-0"}`}
             >
-              <Stat label="Entrada" value={entrada} />
+              <Stat
+                label={
+                  status.today.first_check_in_source === "door"
+                    ? "Entrada · Puerta"
+                    : "Entrada"
+                }
+                value={entrada}
+              />
               <Stat label="Salida" value={salida} />
               <Stat label="Horas" value={formatHours(workedHours)} accent />
             </dl>

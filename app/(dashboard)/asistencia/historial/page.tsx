@@ -7,6 +7,7 @@ import {
   CloudUpload,
   DoorOpen,
   Loader2,
+  ScanFace,
   Utensils,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -259,6 +260,11 @@ function Row({ record: r, tz }: { record: HistoryRecord; tz?: string }) {
               {b.label}
             </span>
           ))}
+          {r.in_source === "door" && (
+            <span className="inline-flex items-center gap-1 rounded-full border border-info/25 bg-info/10 px-2 py-0.5 font-bold text-[10px] text-info uppercase tracking-[0.08em]">
+              <ScanFace className="size-3" /> Videoportero
+            </span>
+          )}
           {r.out_reason === "lunch" && (
             <span className="inline-flex items-center gap-1 rounded-full border border-warning/25 bg-warning/10 px-2 py-0.5 font-bold text-[10px] text-warning uppercase tracking-[0.08em]">
               <Utensils className="size-3" /> Comida
