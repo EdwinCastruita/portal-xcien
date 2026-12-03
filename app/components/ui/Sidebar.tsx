@@ -3,11 +3,15 @@
 import { useEffect, useState } from "react";
 import {
   Clock,
+  CreditCard,
+  FileText,
+  Headset,
   LayoutDashboard,
   FilePlus2,
   List,
   Settings,
   LogOut,
+  Wifi,
   X,
 } from "lucide-react";
 import Link from "next/link";
@@ -15,8 +19,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { apiFetch, getCookie, SESSION_COOKIE } from "../../lib/api";
 import { clearAttendanceForLogout } from "../../lib/asistencia/logout";
 import {
+  canVisit,
   homePath,
-  isSalesPath,
   ROLE_COOKIE,
   saveRole,
   useRole,
@@ -30,6 +34,21 @@ const navItems = [
   { icon: Clock, label: "Asistencia", href: "/asistencia" },
   { icon: Settings, label: "Config", href: "/configuracion" },
 ];
+
+// Portal de clientes (rol "customer")
+const customerItems = [
+  { icon: LayoutDashboard, label: "Resumen", href: "/cliente" },
+  { icon: Wifi, label: "Servicios", href: "/cliente/servicios" },
+  { icon: FileText, label: "Facturas", href: "/cliente/facturas" },
+  { icon: CreditCard, label: "Pagos", href: "/cliente/pagos" },
+  { icon: Headset, label: "Soporte", href: "/cliente/tickets" },
+];
+
+const PORTAL_TITLE = {
+  sales: "Portal Comercial",
+  staff: "Portal",
+  customer: "Portal de Clientes",
+} as const;
 
 export default function Sidebar() {
   const pathname = usePathname();
@@ -46,24 +65,26 @@ export default function Sidebar() {
   }, []);
 
   // Sesiones abiertas antes de existir `portal_role`: se pregunta el rol a
-  // Odoo una vez y, si no es comercial, se le saca de las rutas de ventas.
+  // Odoo una vez y, si no puede ver esta ruta, se le manda a su inicio.
   const role = useRole();
   useEffect(() => {
     if (getCookie(ROLE_COOKIE)) return;
     apiFetch("/me")
       .then((res) => {
-        const r = saveRole(res?.user?.is_sales);
-        if (r === "staff" && isSalesPath(window.location.pathname))
-          router.replace("/asistencia");
+        const r = saveRole(res?.user);
+        if (r && !canVisit(r, window.location.pathname))
+          router.replace(homePath(r));
       })
       .catch(() => undefined);
   }, [router]);
 
-  // "staff" (sin grupo de Ventas) solo ve el checador
+  // "staff" (sin grupo de Ventas) solo ve el checador; el cliente, su portal
   const visibleItems =
-    role === "staff"
-      ? navItems.filter((i) => i.href === "/asistencia")
-      : navItems;
+    role === "customer"
+      ? customerItems
+      : role === "staff"
+        ? navItems.filter((i) => i.href === "/asistencia")
+        : navItems;
 
   const showLogo = Boolean(companyId) && !logoError;
 
@@ -145,7 +166,7 @@ export default function Sidebar() {
           onClick={() => router.push(homePath(role))}
         >
           <h1 className="text-lg font-bold tracking-tight text-base-content leading-tight">
-              {role === "staff" ? "Portal" : "Portal Comercial"}
+              {PORTAL_TITLE[role ?? "sales"]}
             </h1>
           <div
             className={`rounded-2xl flex items-center justify-center overflow-hidden transition-transform duration-300 group-hover:scale-[1.02] ${
@@ -173,7 +194,7 @@ export default function Sidebar() {
           <div>
             
             <p className="text-[9px] text-center font-bold text-primary tracking-[0.2em] uppercase mt-1.5 leading-relaxed">
-              {companyName ? `${companyName}` : "Ventas"}
+              {companyName || (role === "customer" ? "Clientes" : "Ventas")}
             </p>
           </div>
         </div>
@@ -184,7 +205,10 @@ export default function Sidebar() {
         </p>
         <nav className="relative flex flex-col gap-1.5">
           {visibleItems.map(({ icon: Icon, label, href }) => {
-            const isActive = pathname === href || pathname.startsWith(href + "/");
+            // "/cliente" (Resumen) es prefijo de las demás secciones del cliente
+            const isActive =
+              pathname === href ||
+              (href !== "/cliente" && pathname.startsWith(href + "/"));
             const isDisabled = href === "/configuracion";
 
             if (isDisabled) {
@@ -233,6 +257,19 @@ export default function Sidebar() {
             a real link, not decoration, so it isn't another dead-looking
             element pretending to be clickable. */}
         <div className="relative flex-1 flex items-end justify-center pb-6 pt-10">
+          {role === "customer" ? (
+          <Link
+            href="/cliente/tickets/nuevo"
+            className="group/promo w-full rounded-2xl border border-dashed border-primary/20 hover:border-primary/40 bg-primary/[0.03] hover:bg-primary/[0.07] p-4 text-center transition-all"
+          >
+            <p className="text-[9px] font-black text-primary/70 group-hover/promo:text-primary uppercase tracking-widest leading-relaxed transition-colors">
+              ¿Algo no funciona?
+            </p>
+            <p className="text-[9px] font-bold text-base-content/35 uppercase tracking-widest mt-1 leading-relaxed">
+              Reporta una falla
+            </p>
+          </Link>
+          ) : (
           <Link
             href="/solicitud/nueva"
             className="group/promo w-full rounded-2xl border border-dashed border-primary/20 hover:border-primary/40 bg-primary/[0.03] hover:bg-primary/[0.07] p-4 text-center transition-all"
@@ -244,6 +281,7 @@ export default function Sidebar() {
               Crea tu siguiente solicitud
             </p>
           </Link>
+          )}
         </div>
 
         {/* ── Footer / Logout ── */}

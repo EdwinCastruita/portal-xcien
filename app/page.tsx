@@ -3,8 +3,8 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState, useRef, useEffect } from "react";
-import { API_BASE, SESSION_COOKIE } from "./lib/api";
-import { homePath, isSalesPath, saveRole } from "./lib/role";
+import { API_BASE, RESET_PASSWORD_URL, SESSION_COOKIE } from "./lib/api";
+import { canVisit, homePath, saveRole } from "./lib/role";
 import { Mail, Lock, ArrowRight, Loader2, Eye, EyeOff } from "lucide-react";
 import AnimatedLinesBackground from "./components/ui/AnimatedLinesBackground";
 import { useCurtainTransition } from "./components/ui/CurtainTransition";
@@ -55,13 +55,12 @@ export default function LoginPage() {
       set("user_name", data.name);
       set("user_email", data.email);
       set("company_name", data.company_name);
-      const role = saveRole(data.is_sales);
+      const role = saveRole(data);
       const next = new URLSearchParams(window.location.search).get("next");
-      // Quien no es comercial no puede volver a una ruta de ventas
+      // Solo se vuelve a `next` si el rol puede verla (p. ej. un cliente
+      // nunca entra a ventas ni al checador)
       const target =
-        next?.startsWith("/") && !(role === "staff" && isSalesPath(next))
-          ? next
-          : homePath(role);
+        next?.startsWith("/") && canVisit(role, next) ? next : homePath(role);
       // La cortina cubre la pantalla, navega detrás de ella, y luego se abre
       // revelando el dashboard — por eso NO apagamos `isLoading` aquí: el
       // botón se queda en su estado "Iniciando…" hasta que la cortina se
@@ -235,8 +234,17 @@ export default function LoginPage() {
               </button>
             </form>
 
-            <p className="text-center text-base-content/45 text-[11px] mt-7">
-              ¿Problemas para acceder? Contacta a tu gerente de zona.
+            <p className="text-center text-[12px] mt-6">
+              <a
+                href={RESET_PASSWORD_URL}
+                className="font-bold text-primary hover:underline"
+              >
+                ¿Olvidaste tu contraseña?
+              </a>
+            </p>
+            <p className="text-center text-base-content/45 text-[11px] mt-2">
+              ¿Problemas para acceder? Contacta a tu ejecutivo o a tu gerente de
+              zona.
             </p>
           </div>
         </div>

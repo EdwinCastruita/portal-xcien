@@ -11,10 +11,19 @@ import {
   Settings,
   Receipt,
   FileText,
+  CreditCard,
+  Headset,
+  Wifi,
   type LucideIcon,
 } from "lucide-react";
 
 const ROUTES: { match: (p: string) => boolean; label: string; icon: LucideIcon }[] = [
+  // Portal de clientes
+  { match: (p) => p === "/cliente", label: "Resumen", icon: LayoutDashboard },
+  { match: (p) => p.startsWith("/cliente/servicios"), label: "Mis Servicios", icon: Wifi },
+  { match: (p) => p.startsWith("/cliente/facturas"), label: "Facturas", icon: FileText },
+  { match: (p) => p.startsWith("/cliente/pagos"), label: "Pagos", icon: CreditCard },
+  { match: (p) => p.startsWith("/cliente/tickets"), label: "Soporte", icon: Headset },
   { match: (p) => p === "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { match: (p) => p.startsWith("/solicitud/nueva"), label: "Nueva Solicitud", icon: FilePlus2 },
   { match: (p) => p.includes("/cotizacion"), label: "Cotización", icon: Receipt },

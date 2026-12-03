@@ -9,6 +9,14 @@
 
 export const API_BASE = "/api/portal";
 
+// Host de Odoo (mismo env y default que `next.config.ts`), para enlaces a
+// páginas nativas de Odoo que no pasan por el rewrite, como restablecer la
+// contraseña (`/web/reset_password`, de `auth_signup`).
+export const ODOO_HOST = (
+  process.env.NEXT_PUBLIC_ODOO_API_BASE ?? "https://qa.wispi.cloud/api/portal"
+).replace(/\/api\/portal\/?$/, "");
+export const RESET_PASSWORD_URL = `${ODOO_HOST}/web/reset_password`;
+
 // Nombre de la cookie propia del frontend que guarda el sid de sesión de
 // Odoo (para reenviarlo como `_sid` en cada request, ver más abajo).
 //
