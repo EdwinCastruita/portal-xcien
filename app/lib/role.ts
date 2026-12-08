@@ -25,6 +25,7 @@ export const SALES_ONLY = [
   "/solicitud",
   "/solicitudes",
   "/configuracion",
+  "/herramientas",
 ];
 
 export function isSalesPath(pathname: string) {

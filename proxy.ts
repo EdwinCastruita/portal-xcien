@@ -19,11 +19,18 @@ const PROTECTED = [
   "/solicitudes",
   "/configuracion",
   "/asistencia",
+  "/herramientas",
 ];
 
 // Solo comerciales; quien es "staff" se manda al checador.
 // Mismo arreglo que `SALES_ONLY` en `app/lib/role.ts`.
-const SALES_ONLY = ["/dashboard", "/solicitud", "/solicitudes", "/configuracion"];
+const SALES_ONLY = [
+  "/dashboard",
+  "/solicitud",
+  "/solicitudes",
+  "/configuracion",
+  "/herramientas",
+];
 
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;

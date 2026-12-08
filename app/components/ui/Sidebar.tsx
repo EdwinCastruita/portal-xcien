@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import {
   Clock,
-  ExternalLink,
   LayoutDashboard,
   FilePlus2,
   List,
@@ -30,12 +29,9 @@ const navItems = [
   { icon: FilePlus2, label: "Nueva", href: "/solicitud/nueva" },
   { icon: List, label: "Solicitudes", href: "/solicitudes" },
   { icon: Clock, label: "Asistencia", href: "/asistencia" },
+  { icon: Wrench, label: "Herramientas", href: "/herramientas" },
   { icon: Settings, label: "Config", href: "/configuracion" },
 ];
-
-// Herramientas: abre en otra pestaña. Solo vendedores (grupo de Ventas).
-// TODO: cambiar por la URL definitiva.
-const TOOLS_URL = "https://www.google.com";
 
 export default function Sidebar() {
   const pathname = usePathname();
@@ -233,24 +229,6 @@ export default function Sidebar() {
               </Link>
             );
           })}
-          {role === "sales" && (
-            <a
-              href={TOOLS_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="relative flex items-center gap-4 px-4 py-3.5 rounded-xl group text-base-content/55 hover:bg-base-content/[0.06] hover:text-base-content border border-transparent"
-              style={{ transition: "all 0.3s cubic-bezier(0.16,1,0.3,1)" }}
-            >
-              <Wrench className="w-[18px] h-[18px] transition-transform group-hover:scale-110" />
-              <span className="text-sm font-bold tracking-tight">
-                Herramientas
-              </span>
-              <ExternalLink
-                className="ml-auto w-3.5 h-3.5 text-base-content/35"
-                aria-label="Abre en otra pestaña"
-              />
-            </a>
-          )}
         </nav>
 
         {/* Fills the rest of the column with intent instead of dead air —
