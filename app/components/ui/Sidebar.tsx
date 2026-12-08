@@ -2,24 +2,40 @@
 
 import { useEffect, useState } from "react";
 import {
+  Clock,
+  ExternalLink,
   LayoutDashboard,
   FilePlus2,
   List,
   Settings,
   LogOut,
+  Wrench,
   X,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { apiFetch, getCookie, SESSION_COOKIE } from "../../lib/api";
+import { clearAttendanceForLogout } from "../../lib/asistencia/logout";
+import {
+  homePath,
+  isSalesPath,
+  ROLE_COOKIE,
+  saveRole,
+  useRole,
+} from "../../lib/role";
 import { useMobileSidebar } from "./MobileSidebarContext";
 
 const navItems = [
   { icon: LayoutDashboard, label: "Dashboard", href: "/dashboard" },
   { icon: FilePlus2, label: "Nueva", href: "/solicitud/nueva" },
   { icon: List, label: "Solicitudes", href: "/solicitudes" },
+  { icon: Clock, label: "Asistencia", href: "/asistencia" },
   { icon: Settings, label: "Config", href: "/configuracion" },
 ];
+
+// Herramientas: abre en otra pestaña. Solo vendedores (grupo de Ventas).
+// TODO: cambiar por la URL definitiva.
+const TOOLS_URL = "https://www.google.com";
 
 export default function Sidebar() {
   const pathname = usePathname();
@@ -35,9 +51,32 @@ export default function Sidebar() {
     setCompanyName(getCookie("company_name"));
   }, []);
 
+  // Sesiones abiertas antes de existir `portal_role`: se pregunta el rol a
+  // Odoo una vez y, si no es comercial, se le saca de las rutas de ventas.
+  const role = useRole();
+  useEffect(() => {
+    if (getCookie(ROLE_COOKIE)) return;
+    apiFetch("/me")
+      .then((res) => {
+        const r = saveRole(res?.user?.is_sales);
+        if (r === "staff" && isSalesPath(window.location.pathname))
+          router.replace("/asistencia");
+      })
+      .catch(() => undefined);
+  }, [router]);
+
+  // "staff" (sin grupo de Ventas) solo ve el checador
+  const visibleItems =
+    role === "staff"
+      ? navItems.filter((i) => i.href === "/asistencia")
+      : navItems;
+
   const showLogo = Boolean(companyId) && !logoError;
 
   const handleLogout = async () => {
+    // Registros de asistencia sin conexión: se intentan enviar y, si quedan
+    // pendientes, se pide confirmación antes de borrarlos de este navegador.
+    if (!(await clearAttendanceForLogout())) return;
     try {
       await apiFetch("/logout", { method: "POST" });
     } catch (err) {
@@ -52,6 +91,7 @@ export default function Sidebar() {
       "user_email",
       "company_id",
       "company_name",
+      ROLE_COOKIE,
     ].forEach((k) => (document.cookie = `${k}=; path=/; ${expire}`));
     router.push("/");
   };
@@ -108,10 +148,10 @@ export default function Sidebar() {
             el logo al estar lado a lado). */}
         <div
           className="relative px-3 mb-8 lg:mb-10 flex flex-col gap-4 group cursor-pointer"
-          onClick={() => router.push("/dashboard")}
+          onClick={() => router.push(homePath(role))}
         >
           <h1 className="text-lg font-bold tracking-tight text-base-content leading-tight">
-              Portal Comercial
+              {role === "staff" ? "Portal" : "Portal Comercial"}
             </h1>
           <div
             className={`rounded-2xl flex items-center justify-center overflow-hidden transition-transform duration-300 group-hover:scale-[1.02] ${
@@ -149,7 +189,7 @@ export default function Sidebar() {
           Menú
         </p>
         <nav className="relative flex flex-col gap-1.5">
-          {navItems.map(({ icon: Icon, label, href }) => {
+          {visibleItems.map(({ icon: Icon, label, href }) => {
             const isActive = pathname === href || pathname.startsWith(href + "/");
             const isDisabled = href === "/configuracion";
 
@@ -193,6 +233,24 @@ export default function Sidebar() {
               </Link>
             );
           })}
+          {role === "sales" && (
+            <a
+              href={TOOLS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="relative flex items-center gap-4 px-4 py-3.5 rounded-xl group text-base-content/55 hover:bg-base-content/[0.06] hover:text-base-content border border-transparent"
+              style={{ transition: "all 0.3s cubic-bezier(0.16,1,0.3,1)" }}
+            >
+              <Wrench className="w-[18px] h-[18px] transition-transform group-hover:scale-110" />
+              <span className="text-sm font-bold tracking-tight">
+                Herramientas
+              </span>
+              <ExternalLink
+                className="ml-auto w-3.5 h-3.5 text-base-content/35"
+                aria-label="Abre en otra pestaña"
+              />
+            </a>
+          )}
         </nav>
 
         {/* Fills the rest of the column with intent instead of dead air —
