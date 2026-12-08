@@ -7,6 +7,7 @@ const THEME_LABELS: Record<string, string> = {
   xcien: "XCIEN",
   luminet: "Luminet",
   huus: "Huus",
+  vc: "VC",
   dim: "Dim",
   obsidian: "Obsidian",
   aurora: "Aurora",

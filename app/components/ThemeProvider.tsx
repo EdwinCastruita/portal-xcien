@@ -7,6 +7,7 @@ type Theme =
   | "xcien"
   | "luminet"
   | "huus"
+  | "vc"
   | "dim"
   | "dark"
   | "cupcake"
@@ -47,6 +48,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     "xcien",
     "luminet",
     "huus",
+    "vc",
     "dim",
     "obsidian",
     "aurora",

@@ -424,6 +424,48 @@
   --noise: 0;
 }
 
+/* VC (Vice City): neón de Miami en los 80. Rosa neón, atardecer naranja y
+   amarillo sobre noche morada.
+   El primario es el rosa neón (botones, menú activo), el secundario el naranja
+   del atardecer y el acento el amarillo del sol. Info toma el cian de los
+   letreros. Los fondos son morado profundo. Contraste sobre base-100: rosa
+   5.4, naranja 7.6 y amarillo 12.2. Texto oscuro sobre botones, porque con
+   blanco el rosa queda en 3.2. */
+@plugin "daisyui/theme" {
+  name: "vc";
+  default: false;
+  prefersdark: false;
+  color-scheme: "dark";
+  --color-base-100: #1E0F3D;
+  --color-base-200: #180B33;
+  --color-base-300: #120828;
+  --color-base-content: #F5EEFF;
+  --color-primary: #FF3EA5;
+  --color-primary-content: #2A0418;
+  --color-secondary: #FF8C42;
+  --color-secondary-content: #2A1203;
+  --color-accent: #FFD23F;
+  --color-accent-content: #2A2003;
+  --color-neutral: #2E1A5C;
+  --color-neutral-content: #F5EEFF;
+  --color-info: #3FD0FF;
+  --color-info-content: #04222E;
+  --color-success: oklch(78% 0.16 150);
+  --color-success-content: oklch(15% 0.03 150);
+  --color-warning: #FFB13B;
+  --color-warning-content: #2A1A03;
+  --color-error: oklch(68% 0.19 25);
+  --color-error-content: oklch(15% 0.03 25);
+  --radius-selector: 1rem;
+  --radius-field: 0.75rem;
+  --radius-box: 1.25rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 1;
+  --noise: 0;
+}
+
 /*
   FORCE OVERRIDE:
   Si el plugin de DaisyUI ignora el bloque superior,
@@ -777,3 +819,21 @@
   100% { transform: scale(1.35); opacity: 0; }
 }
 .animate-pulse-ring { animation: pulse-ring 2.4s cubic-bezier(0.2,0.6,0.4,1) infinite; }
+
+/* ─── Tema VC (Vice City): degradado de atardecer ─────────────────────
+   Solo en este tema. El botón principal va de rosa neón a naranja (el
+   texto oscuro se lee de 5.7 a 8.0), la selección del
+   menú y los filtros llevan un tinte rosa→naranja, y el fondo tiene un
+   resplandor de atardecer en la parte superior. */
+[data-theme="vc"] body {
+  background-image:
+    radial-gradient(ellipse 90% 50% at 50% -10%, color-mix(in oklch, #FF3EA5 16%, transparent) 0%, transparent 70%),
+    radial-gradient(ellipse 60% 40% at 100% 0%, color-mix(in oklch, #FF8C42 10%, transparent) 0%, transparent 70%);
+  background-attachment: fixed;
+}
+[data-theme="vc"] .btn-brand {
+  background-image: linear-gradient(90deg, #FF3EA5 0%, #FF5E7E 50%, #FF8C42 100%);
+}
+[data-theme="vc"] .chip-selected {
+  background-image: linear-gradient(90deg, color-mix(in oklch, #FF3EA5 16%, transparent), color-mix(in oklch, #FF8C42 10%, transparent));
+}
