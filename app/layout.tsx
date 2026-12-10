@@ -26,7 +26,7 @@ const spaceGrotesk = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Wispi Portal",
+  title: "ARGO",
   description: "A portal from wispi",
   icons: {
     icon: "/wispi-logo.png",
