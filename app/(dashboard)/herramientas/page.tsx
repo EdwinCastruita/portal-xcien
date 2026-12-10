@@ -15,7 +15,7 @@ const TOOLS: Tool[] = [
   {
     name: "Repositorio de Prospectos",
     description: "Consulta y registra prospectos en el repositorio compartido.",
-    url: "https://script.google.com/a/macros/wispi.mx/s/AKfycby_HA5sG_59FMxJApmm9kk8kPmdV_LIzAh5ib4cZJOtOaDdpKjRvUVy1t_KgLTwEZ7B/exec",
+    url: "https://script.google.com/a/macros/xcien.com/s/AKfycby_HA5sG_59FMxJApmm9kk8kPmdV_LIzAh5ib4cZJOtOaDdpKjRvUVy1t_KgLTwEZ7B/exec",
     icon: Users,
   },
 ];
